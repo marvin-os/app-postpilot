@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "handEdited": true,
+  "providerKey": "postpilot",
+  "displayName": "PostPilot",
+  "docsUrl": "https://help.postpilot.com/knowledge/creating-an-api-connection-for-external-use",
+  "methods": [
+    {
+      "id": "api-key",
+      "authType": "api_key",
+      "audience": "member",
+      "label": "PostPilot API Connection Token",
+      "steps": [
+        "Sign in to the PostPilot app (https://app.postpilot.com) with an account that can manage integrations for the brand you want Marvin to mail for",
+        "Open Integrations and find API Connection, then click Manage",
+        "Click New Connection and give it a recognisable name such as \"MarvinOS\" (one connection per tool keeps regeneration isolated)",
+        "On the connection, open Developer Access and click Manage — PostPilot shows the base URL of the form https://api.postpilot.com/v1/<connection token>/",
+        "Copy ONLY the segment after /v1/ (the connection token). The whole URL is the secret: anyone with it can create contacts on your account, and regenerating it invalidates all three endpoints at once",
+        "Open the PostPilot App page in MarvinOS, click Connect, paste the token into Connection Token and Save — MarvinOS vaults the value and Marvin uses it through the proxy without ever seeing it",
+        "In PostPilot, make sure a campaign targets the API segment you intend to use ('API Contacts with Email', 'API Contacts with Address', or a Shopify customer segment filtered on 'API Shopify customer event occurred') — the API only creates contacts; the campaign is what mails the card"
+      ],
+      "fields": [
+        {
+          "name": "connectionToken",
+          "label": "Connection Token",
+          "sensitive": true,
+          "required": true,
+          "where": "PostPilot app → Integrations → API Connection → Manage → (your connection) → Developer Access → Manage. Take the path segment after /v1/ in the base URL https://api.postpilot.com/v1/<connection token>/ — not the whole URL.",
+          "helper": "Marvin splices this into the request URL (https://api.postpilot.com/v1/<token>/<endpoint>) on every call. One token per PostPilot account / API connection. Regenerating it in PostPilot invalidates the old one — reconnect here afterwards.",
+          "placeholder": "the segment after /v1/ in your PostPilot API base URL"
+        }
+      ],
+      "reconnect": "api_key"
+    }
+  ],
+  "sharing": {
+    "default": "organization",
+    "allowed": [
+      "organization",
+      "user"
+    ]
+  },
+  "agentGuidance": "Connecting PostPilot means saving the API connection token on the PostPilot App page in MarvinOS (or through a vault link Marvin sends). Tell the user exactly where it lives: PostPilot app → Integrations → API Connection → Manage → New Connection (name it) → Developer Access → Manage, then copy only the segment after /v1/ in the base URL. Never ask them to paste the token (or the URL that contains it) into chat. One token covers the whole PostPilot account, so it is usually shared with the organization — check whether a teammate already connected it before asking for a new one. There is no read or test endpoint in PostPilot's API, so the connection cannot be verified without creating a real contact; use `--dry-run` to preview and only send when the user has confirmed, because a campaign targeting the API segment mails a physical card that costs money. If a call fails with HTTP 407 (errorCode missing_secret) or HTTP 400 with errorCode missing_path_param from the proxy, the token is not connected — send the user to the App page. If PostPilot itself answers 401/403/404 for the connection_id, the token was regenerated or mistyped — reconnect."
+}

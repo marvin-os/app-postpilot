@@ -1,0 +1,88 @@
+{
+  "name": "postpilot",
+  "version": "0.1.0",
+  "description": "Write-only PostPilot direct-mail triggers: push a contact by email (MailMatch™ finds the address), by full mailing address, or as a Shopify customer event, with custom_1..3 for card personalisation. A PostPilot API segment + campaign then mails the card — the API never sends mail and has no read endpoint. Auth is the vaulted postpilot-connection-token spliced into the URL path by mbx-proxy. Batch mode (JSON/NDJSON) is the workflow entry point.",
+  "author": {
+    "type": "global",
+    "id": "marvinos",
+    "name": "MarvinOS"
+  },
+  "publishedAt": "2026-12-12T00:00:00Z",
+  "requires": {
+    "apis": [
+      "api.postpilot.com"
+    ],
+    "bins": [
+      "node"
+    ]
+  },
+  "install": [],
+  "setup": {
+    "secrets": [
+      {
+        "name": "postpilot-connection-token",
+        "description": "PostPilot API connection token: the secret path segment after /v1/ in the base URL shown in the PostPilot app under Integrations → API Connection → Manage → (your connection) → Developer Access → Manage. It is the ONLY credential — the whole URL https://api.postpilot.com/v1/<token>/<endpoint> is secret, and regenerating it in PostPilot invalidates every endpoint at once. mbx-proxy swaps the literal `connection_id` path segment the CLI sends for this value on outbound HTTPS to api.postpilot.com; the CLI never sees the token. One token per PostPilot account/API connection, so it is normally connected once and shared with the organization.",
+        "required": true,
+        "openclawDummyValue": "proxy-internal"
+      }
+    ],
+    "oauth": []
+  },
+  "routes": [
+    {
+      "group": "PostPilot inbound API v1",
+      "description": "PostPilot's public API is inbound-only: three POST JSON endpoints under https://api.postpilot.com/v1/{connection_id}/ that create or update a contact record on the PostPilot account (there is no GET, list or status endpoint). Mail is NOT sent by the API: a PostPilot segment — 'API Contacts with Email', 'API Contacts with Address', or a Shopify customer segment filtered on 'API Shopify customer event occurred' — picks the contact up and the campaign targeting that segment mails the card (physical mail costs money per card). custom_1..custom_3 personalise the card (merge fields) and drive segmentation. The response envelope is undocumented: treat any 2xx as accepted and surface the raw body. postpilot.js commands: `email-contact`, `full-contact`, `shopify-event`, `batch`.",
+      "baseUrl": "https://api.postpilot.com/v1",
+      "auth": {
+        "type": "apiKey",
+        "in": "path",
+        "paramName": "connection_id",
+        "description": "The connection token IS the URL: https://api.postpilot.com/v1/<token>/<endpoint>. Vaulted as postpilot-connection-token (connection field connectionToken); mbx-proxy replaces the whole `connection_id` path segment the CLI sends with the token on outbound HTTPS to api.postpilot.com (requires core support for apiKey auth `in: \"path\"` — marvin-os/marvin PR #6679). No header or query credential exists.",
+        "secretName": "postpilot-connection-token",
+        "connectionField": "connectionToken",
+        "template": "{{secret}}",
+        "resolveOrder": [
+          "user",
+          "organization"
+        ]
+      },
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/{connection_id}/api_email_contact",
+          "description": "WRITE: MailMatch™ trigger — create/update an API contact from an email address and let PostPilot look up the mailing address. JSON body: email (required), fullname, custom_1, custom_2, custom_3 (optional strings). The contact lands in the 'API Contacts with Email' segment; a campaign targeting that segment mails the card. Use when you only know the customer's email (abandoned cart, winback, lead nurture)."
+        },
+        {
+          "method": "POST",
+          "path": "/{connection_id}/api_full_contact",
+          "description": "WRITE: full-address trigger — create/update an API contact with a complete mailing address. JSON body: reference_id, firstname, lastname, email, line1, line2, city, state, postal_code, country, custom_1, custom_2, custom_3 (the CLI requires firstname, lastname, line1, city, state, postal_code; country defaults to US). The contact lands in the 'API Contacts with Address' segment; a campaign targeting that segment mails the card. Use when you already hold a verified postal address (orders, CRM records)."
+        },
+        {
+          "method": "POST",
+          "path": "/{connection_id}/shopify_customer_event",
+          "description": "WRITE: Shopify customer event — flag an existing Shopify customer on the PostPilot-connected store. JSON body: exactly one of email or customer_id (the Shopify customer id), plus optional custom_1, custom_2, custom_3. Picked up by a Shopify customer segment whose filter is 'API Shopify customer event occurred'; a campaign targeting that segment mails the card. Use for Shopify stores connected to PostPilot when the customer already exists there."
+        }
+      ]
+    }
+  ],
+  "requiredConnections": [
+    {
+      "requirementSlug": "api-key",
+      "displayName": "PostPilot API Connection Token",
+      "description": "PostPilot API connection token from the PostPilot app → Integrations → API Connection → Manage → Developer Access (the secret segment after /v1/ in the base URL). Spliced into the request URL by mbx-proxy on outbound HTTPS to api.postpilot.com. One token per PostPilot account/API connection.",
+      "connectionAuthenticationType": "api_key",
+      "providerKey": "postpilot",
+      "fieldShape": {
+        "fields": [
+          {
+            "name": "connectionToken",
+            "label": "Connection Token",
+            "required": true,
+            "sensitive": true
+          }
+        ]
+      },
+      "required": true
+    }
+  ]
+}

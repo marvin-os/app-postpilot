@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "slug": "postpilot",
+  "name": "PostPilot",
+  "description": "Trigger PostPilot direct-mail postcards from Marvin and workflows — write-only: push a contact by email (MailMatch™ finds the mailing address), by full mailing address, or fire a Shopify customer event, and PostPilot's API segments + campaigns mail the card.",
+  "version": "0.1.0",
+  "category": "INTEGRATION",
+  "kind": "integration",
+  "logoUrl": "https://www.google.com/s2/favicons?domain=postpilot.com&sz=64",
+  "isPublished": true,
+  "isActive": true,
+  "allowedAuthModes": [
+    "shared",
+    "per_user"
+  ],
+  "defaultAuthMode": "shared",
+  "ownerOrg": {
+    "slug": "postpilot",
+    "name": "PostPilot",
+    "description": "PostPilot — seeded provider organization for the PostPilot App bundle.",
+    "logoUrl": "https://www.google.com/s2/favicons?domain=postpilot.com&sz=64",
+    "isPublic": true,
+    "isActive": true
+  },
+  "skills": [
+    {
+      "name": "postpilot",
+      "enabledByDefault": false,
+      "tags": [
+        "integration",
+        "direct-mail",
+        "marketing",
+        "postcards"
+      ]
+    }
+  ],
+  "authenticationMethods": [
+    {
+      "type": "API_KEY",
+      "secretName": "postpilot-connection-token",
+      "description": "PostPilot API connection token — the secret segment after /v1/ in the base URL PostPilot shows under Integrations → API Connection → Manage → Developer Access. It is spliced into the request URL by the proxy (https://api.postpilot.com/v1/<token>/…)."
+    }
+  ]
+}

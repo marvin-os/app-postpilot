@@ -1,0 +1,18 @@
+{
+  "name": "@marvin-os/app-postpilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MarvinOS app bundle for PostPilot direct mail — write-only skill (MailMatch, full-address and Shopify-event contact triggers) + connection recipe.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marvin-os/app-postpilot"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.js",
+    "test": "node --test"
+  }
+}
